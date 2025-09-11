@@ -1,43 +1,74 @@
-import { useState } from "react"
-import {addToLocalStorage, getFromLocalStorage, getAllFromLocalStorage, clearAllLocalStorage} from "./utils.ts"
+import { useEffect, useState } from "react"
+import {addToLocalStorage, getAllFromLocalStorage, clearAllLocalStorage, removeFromLocalStorage} from "./utils.ts"
+
+type Todo = {
+  id: number;
+  text: string;
+  done: boolean;
+  createdAt: number;
+};
+
+function useCustomStateHook() {
+  const [todos, setTodos] = useState<Todo[]>(getAllFromLocalStorage())
+  
+  useEffect(() => {
+    localStorage.setItem("todos", JSON.stringify(todos));
+  }, [todos]);
+  
+  return [todos, setTodos] as const
+}
 
 function App() {
-  const [keyInput, setKeyInput] = useState<string>("")
-  const [idadeInput, setIdadeInput] = useState<string | number>("")
-  const [pesoInput, setPesoInput] = useState<string | number>("")
-  const [values, setValues] = useState<{ key: string; idade?: string | number; peso?: string | number }[]>(() => getAllFromLocalStorage())
+  const [descriptionInput, setDescriptionInput] = useState<string>("")
+  const [todos, setTodos] = useCustomStateHook();
 
   function handleSetLocalStorage(e: React.FormEvent) {
     e.preventDefault();
-    if (!keyInput) return
-    const task = {
-      idade: idadeInput,
-      peso: pesoInput,
-    }
-    addToLocalStorage(keyInput, task);
-    setValues(getAllFromLocalStorage())
-    setKeyInput("");
-    setPesoInput("");
-    setIdadeInput("");
+    addToLocalStorage(descriptionInput);
+    setTodos(prev => [...prev, {id: Date.now(), text: descriptionInput, createdAt: Date.now(), done: false}, ]);
+    setDescriptionInput("");
   }
 
-  function handleClear() {
-    clearAllLocalStorage();
-    setValues(getAllFromLocalStorage())
+  function handleClearAll() {
+    clearAllLocalStorage()
+  }
+
+  function handleEdit(id: number){
+    setTodos((todos) => {
+      let updated = todos.map((item => (item.id === id) ? { ...item, done: !item.done } : item))
+      return updated
+    })
+  }
+
+  function handleClear(id: number) {
+    setTodos((todos) => {
+      let updated = todos.filter(todo => todo.id !== id)
+      return updated
+    });
+    
   }
 
   return (
     <div>
-      <form onSubmit={handleSetLocalStorage}>
-        <input required value={keyInput} onChange={(e) => setKeyInput(e.target.value)} placeholder="Digite seu nome" />
-        <input required value={idadeInput} onChange={(e) => setIdadeInput(e.target.value)} placeholder="Digite sua idade" />
-        <input required value={pesoInput} onChange={(e) => setPesoInput(e.target.value)} placeholder="Digite seu peso" />
-        <button onClick={handleClear}>Clear</button>
-        <button type="submit">Click</button>
-      </form>
       <div>
-        {values.map((item, key) => (
-          <p key={key}>{item.key}:{item.idade ?? " - "}/{item.peso ?? " - "}</p>
+        <form onSubmit={handleSetLocalStorage}>
+            <input required value={descriptionInput} onChange={(e) => setDescriptionInput(e.target.value)} placeholder="Tarefa" />
+            <button type="submit">Click</button>
+        </form>
+      </div>
+      <div>
+        <form>  
+            <button onClick={handleClearAll}>Clear</button>
+        </form>
+      </div>
+
+      <div>
+        {todos.map((item, key) => (
+          <div key={key} className={`${item.done === true ? "bg-red-600" : "bg-amber-50"}`} >
+            {item.text}
+            <button onClick={() => handleEdit(item.id)}>done</button>
+            <button onClick={() => handleClear(item.id)}>delete</button>
+          </div>
         ))}
       </div>
     </div>
