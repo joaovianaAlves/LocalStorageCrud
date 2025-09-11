@@ -1,9 +1,10 @@
 import { useState } from "react"
-import {addToLocalStorage, getFromLocalStorage} from "./utils.ts"
+import {addToLocalStorage, getFromLocalStorage, getAllFromLocalStorage} from "./utils.ts"
 
 function App() {
   const [keyInput, setKeyInput] = useState<string>("");
   const [valueInput, setValueInput] = useState<string>("");
+  let values = getAllFromLocalStorage()
 
   function handleSetLocalStorage(e: React.FormEvent) {
     e.preventDefault();
@@ -21,7 +22,11 @@ function App() {
         <button type="submit">Click</button>
       </form>
       <div>
-
+        {values.map(([key, value]) => (
+          <p key={key}>
+            <strong>{key}</strong>: {value}
+          </p>
+        ))}
       </div>
     </div>
   )

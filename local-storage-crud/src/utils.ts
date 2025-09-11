@@ -25,7 +25,7 @@ export function getFromLocalStorage(key: string) {
 }
 
 export function getAllFromLocalStorage() {
-    if (typeof window === "undefined") return {};
-    let valuesStored = Object.keys(localStorage).map((item) => localStorage.getItem(item));
-    return valuesStored
+    let valuesStored = Object.keys(localStorage).map((key) => [key, localStorage.getItem(key)] as [string, string]).filter(([, value]) => value !== null);
+    console.log(valuesStored)
+    return valuesStored;
 }
