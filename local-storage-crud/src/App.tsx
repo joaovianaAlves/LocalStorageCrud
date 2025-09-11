@@ -1,31 +1,43 @@
 import { useState } from "react"
-import {addToLocalStorage, getFromLocalStorage, getAllFromLocalStorage} from "./utils.ts"
+import {addToLocalStorage, getFromLocalStorage, getAllFromLocalStorage, clearAllLocalStorage} from "./utils.ts"
 
 function App() {
-  const [keyInput, setKeyInput] = useState<string>("");
-  const [valueInput, setValueInput] = useState<string>("");
-  let values = getAllFromLocalStorage()
+  const [keyInput, setKeyInput] = useState<string>("")
+  const [idadeInput, setIdadeInput] = useState<string | number>("")
+  const [pesoInput, setPesoInput] = useState<string | number>("")
+  const [values, setValues] = useState<{ key: string; idade?: string | number; peso?: string | number }[]>(() => getAllFromLocalStorage())
 
   function handleSetLocalStorage(e: React.FormEvent) {
     e.preventDefault();
     if (!keyInput) return
-    addToLocalStorage(keyInput, valueInput);
+    const task = {
+      idade: idadeInput,
+      peso: pesoInput,
+    }
+    addToLocalStorage(keyInput, task);
+    setValues(getAllFromLocalStorage())
     setKeyInput("");
-    setValueInput("");
+    setPesoInput("");
+    setIdadeInput("");
+  }
+
+  function handleClear() {
+    clearAllLocalStorage();
+    setValues(getAllFromLocalStorage())
   }
 
   return (
     <div>
       <form onSubmit={handleSetLocalStorage}>
-        <input value={keyInput} onChange={(e) => setKeyInput(e.target.value)} placeholder="Digite seu nome" />
-        <input value={valueInput} onChange={(e) => setValueInput(e.target.value)} placeholder="Digite sua idade" />
+        <input required value={keyInput} onChange={(e) => setKeyInput(e.target.value)} placeholder="Digite seu nome" />
+        <input required value={idadeInput} onChange={(e) => setIdadeInput(e.target.value)} placeholder="Digite sua idade" />
+        <input required value={pesoInput} onChange={(e) => setPesoInput(e.target.value)} placeholder="Digite seu peso" />
+        <button onClick={handleClear}>Clear</button>
         <button type="submit">Click</button>
       </form>
       <div>
-        {values.map(([key, value]) => (
-          <p key={key}>
-            <strong>{key}</strong>: {value}
-          </p>
+        {values.map((item, key) => (
+          <p key={key}>{item.key}:{item.idade ?? " - "}/{item.peso ?? " - "}</p>
         ))}
       </div>
     </div>

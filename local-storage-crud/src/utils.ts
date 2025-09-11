@@ -1,7 +1,7 @@
-export function addToLocalStorage(key: string, value: string) {
+export function addToLocalStorage(key: string, value: unknown) {
     try {
-        localStorage.setItem(key, value);
-        console.log(`Saved ${key}: ${value}` )
+        localStorage.setItem(key, JSON.stringify(value));
+        console.log(`Saved ${key}: ${JSON.stringify(value)}`);
     } catch (error){
         console.log(error);
     }
@@ -15,6 +15,11 @@ export function removeFromLocalStorage(key: string) {
     }
 }
 
+export function clearAllLocalStorage() {
+    localStorage.clear();
+    console.log("Local storage cleared")
+}
+
 export function getFromLocalStorage(key: string) {
     try {
         let item = localStorage.getItem(key);
@@ -25,7 +30,18 @@ export function getFromLocalStorage(key: string) {
 }
 
 export function getAllFromLocalStorage() {
-    let valuesStored = Object.keys(localStorage).map((key) => [key, localStorage.getItem(key)] as [string, string]).filter(([, value]) => value !== null);
-    console.log(valuesStored)
+    const valuesStored: { key: string; idade?: string | number; peso?: string | number }[] = []
+    for (let i = 0; i < localStorage.length; i++) {
+        const key = localStorage.key(i)!;
+        const rawValue = localStorage.getItem(key);
+        if (rawValue !== null) {
+            try {
+                const parsed = JSON.parse(rawValue)
+                valuesStored.push({ key, ...parsed });
+            } catch(error) {
+                console.log(error)
+            }
+        }
+    }
     return valuesStored;
 }
